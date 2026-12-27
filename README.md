@@ -2,13 +2,17 @@
 
 Fly above an 8 × 8 km island, jump from the cargo plane and steer your canopy into town. Take a coupe down wet streets, launch a speedboat from the pier or fly a helicopter under the evening sky.
 
-**[Download the standalone game](https://github.com/Elsonlovecoding/PUBG-Replication/raw/refs/heads/main/docs/game.html?download=1)** · [30-second trailer](https://github.com/Elsonlovecoding/PUBG-Replication/raw/refs/heads/main/docs/trailer.mp4) · [Controls and locations](GUIDE.md)
+**[Download game and trailer (ZIP)](https://github.com/Elsonlovecoding/PUBG-Replication/archive/refs/heads/main.zip)** · [Download the 30-second trailer](https://github.com/Elsonlovecoding/PUBG-Replication/raw/refs/heads/main/docs/trailer.mp4) · [Controls and locations](GUIDE.md)
 
 [![A cargo plane over sunlit clouds in the game](docs/flight.webp)](https://github.com/Elsonlovecoding/PUBG-Replication/raw/refs/heads/main/docs/trailer.mp4)
 
 ## Play
 
-Save `game.html` and open it in a recent browser with WebGL 2 and graphics acceleration. The game works offline. To get the launch page and film as well, download this repository with **Code → Download ZIP**, extract it and open `docs/index.html`.
+1. Download and extract the ZIP above.
+2. Open the `docs` folder and double-click `index.html`.
+3. Choose **Play now** or **Watch trailer**.
+
+The game works offline in a recent browser with WebGL 2 and graphics acceleration. For the game alone, right-click [the standalone HTML file](https://github.com/Elsonlovecoding/PUBG-Replication/raw/refs/heads/main/docs/game.html) and choose **Save Link As**. Keep the `.html` extension and open the saved file in your browser. GitHub’s raw file view displays the source code.
 
 | Try this | Keyboard | Touch |
 | --- | --- | --- |
