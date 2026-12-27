@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>PUBG Replication · Field guide</title>
+<style>
+:root{color-scheme:dark;--ink:#f7f6ef;--dim:#aeb5b6;--gold:#f6bf5e;--edge:#373c3c;--mono:ui-monospace,"SF Mono",Consolas,monospace;--stage:1420px}
+*{box-sizing:border-box}
+body{margin:0;background:#101415;color:var(--ink);font:15px/1.42 system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;border-radius:3px;touch-action:manipulation}
+button:hover{color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button svg,header svg{display:block;flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--edge);padding:0 clamp(14px,3.6vw,72px);height:62px}
+.brand{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.brand svg{width:31px;height:31px;color:var(--gold);stroke-width:1.4}
+.brand strong{letter-spacing:-.5px;font-size:18px;font-weight:680}
+.brand span,.counter,#coord{font:550 11px/1.25 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}
+.brand span{padding:3px 0 2px 14px;border-left:1px solid #4f5555}
+nav{display:flex;align-self:stretch;gap:clamp(14px,2.3vw,44px)}
+nav button{font-weight:540;font-size:14px;position:relative;color:var(--dim)}
+nav button[aria-pressed=true]{color:var(--ink)}
+nav button[aria-pressed=true]::after{content:"";height:2px;background:var(--gold);position:absolute;bottom:-1px;left:0;right:0}
+main{width:min(calc(100% - 54px),var(--stage),max(750px,calc((100dvh - 283px) * 1.778)));margin:0 auto;padding:16px 0 18px}
+#view{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;background:#212827;border-radius:4px;user-select:none;touch-action:pan-y}
+#view img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+[hidden]{display:none!important}
+#new,#old,#first,#now,#tracker,#compare{position:absolute;inset:0}
+#old{clip-path:inset(0 calc(100% - var(--percent,38%)) 0 0)}
+#compare{cursor:ew-resize;touch-action:none}
+#tracker{right:auto;left:var(--percent,38%);width:2px;background:#fff;box-shadow:0 0 5px #0009;pointer-events:none;transform:translateX(-50%)}
+#tracker i{display:grid;place-items:center;width:40px;height:40px;border-radius:100%;background:var(--ink);color:#151819;position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);box-shadow:0 2px 14px #0006}
+#tracker svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;width:22px}
+#first,#now{padding:6px 10px;inset:31% auto auto 2%;background:#101415df;font:600 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;pointer-events:none;border-radius:2px}
+#now{left:auto;right:2%;background:var(--gold);color:#101415}
+#compare:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--gold)}
+#compare:focus-visible i{background:var(--gold)}
+#light{position:absolute;left:50%;transform:translateX(-50%);bottom:4%;background:#0b1216db;padding:5px;display:flex;gap:3px;box-shadow:0 2px 12px #0002;border-radius:6px;backdrop-filter:blur(14px)}
+#light button{white-space:nowrap;font-size:13px;line-height:1;padding:10px 14px;font-weight:540}
+#light button[aria-pressed=true]{background:var(--ink);color:#151819}
+section{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:14px 0 15px}
+h1,p{margin:0}
+h1{font-size:clamp(18px,2vw,24px);font-weight:635;line-height:1.18;letter-spacing:-.03em}
+p{margin-top:5px;color:var(--dim);font-size:14px;line-height:1.4}
+.ctrl{display:flex;align-items:center;gap:4px;flex:none}
+.ctrl button{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--edge);gap:6px}
+#map{padding:0 12px;width:auto;margin-right:7px;font:550 13px var(--mono)}
+#map svg{color:var(--gold);width:16px}
+#expand{margin-left:6px}
+.counter{padding:0 5px;font-variant-numeric:tabular-nums;letter-spacing:0}
+#photos{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#626867 transparent;padding:3px 1px 10px;scroll-padding-inline:2px}
+.photo{position:relative;width:clamp(82px,calc((100% - 63px)/10),140px);aspect-ratio:16/9;display:block;flex:none;background:#252d30;transition:opacity .17s}
+.photo:not([aria-current=true]){opacity:.58}
+.photo:hover,.photo:focus-visible{opacity:.98}
+.photo[aria-current=true]{outline:2px solid var(--gold);outline-offset:1px}
+.photo img{border-radius:2px;width:100%;height:100%;object-fit:cover;display:block}
+footer{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:12px;align-items:center;padding-top:4px}
+footer>span:first-child{font:500 11px var(--mono);letter-spacing:.02em}
+dialog{color:var(--ink);background:#1d2323;border:1px solid #525958;border-radius:7px;padding:14px;width:min(654px,98vw,calc(100dvh - 80px));max-width:96vw;overflow:visible}
+dialog::backdrop{background:#050c10bd;backdrop-filter:blur(5px)}
+dialog>div:first-child{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px}
+#close{padding:5px}
+#atlas{position:relative;margin:auto}
+#atlas img{width:100%;display:block;border-radius:2px}
+#dot{position:absolute;width:14px;height:14px;box-shadow:0 0 0 3px #12171a,0 0 0 7px #ffc0466e;background:var(--gold);border-radius:10px;border:2px solid white;transform:translate(-50%,-50%)}
+#view:fullscreen{background:#050808;border-radius:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#view:fullscreen .plate{position:relative;width:min(100vw,177.77778vh);aspect-ratio:16/9}
+#view:fullscreen #light{bottom:2.5%}
+@media(max-width:880px){
+ main{width:calc(100% - 26px);padding-top:14px}
+ .brand span{display:none}header{padding:0 16px}.brand{gap:7px}.brand strong{font-size:17px}
+ nav button,p{font-size:13px}
+ section{gap:10px;align-items:flex-start}
+ #light button{font-size:12px;padding:10px}
+}
+@media(max-width:670px){
+ header{height:auto;display:block;padding:0 14px}
+ .brand{height:50px}.brand span{display:block;font-size:10px}
+ .brand svg{width:25px}.brand strong{padding-right:4px;font-size:17px}
+ nav{width:100%;justify-content:space-between;gap:4px}nav button{padding:9px 0 12px;font-size:13px}
+ main{padding-top:11px;width:100%}
+ #view{border-radius:0}
+ section{padding:0 13px;margin:14px 0 9px;display:block}
+ section>div:first-child{min-height:72px}
+ .ctrl{margin-top:10px;gap:6px}.ctrl button{height:37px;min-width:40px}
+ #map{margin-right:auto}
+ #photos{padding:4px 13px 9px;scroll-padding-inline:14px}
+ footer{padding:3px 13px;display:block;font-size:12px}
+ footer>span{display:block;margin-bottom:7px}
+ #light{padding:3px;gap:1px;border-radius:4px}
+ #light button{font-size:11px;padding:9px 7px}
+ #tracker i{width:30px;height:30px}
+ #first,#now{font-size:9px;padding:4px 6px}
+ dialog{padding:10px}
+}
+@media(max-width:365px){.brand span,footer>span:first-child{display:none}nav button{font-size:12px}#light button{padding:8px 5px}}
+@media(max-height:445px) and (orientation:landscape){header{height:40px}main{padding-top:8px}#view{max-height:calc(100dvh - 56px);margin:auto}section{margin-top:10px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 30 28 16 22 2 28Z M16 10v12 M2 14h6 M24 14h6"/></svg><strong>PUBG Replication</strong><span>Field guide</span></div>
+ <nav aria-label="Collections"></nav>
+</header>
+<main>
+ <div id="view">
+  <div class="plate">
+   <img id="new" alt="">
+   <div id="compare" role="slider" aria-label="Portion showing the earlier build" aria-valuemin="0" aria-valuemax="100" aria-valuenow="38" tabindex="0" hidden>
+    <img id="old" alt="Earlier version">
+    <span id="first">Before</span><span id="now">Now</span>
+    <div id="tracker"><i><svg viewBox="0 0 24 24"><path d="m9 6-6 6 6 6m6 0 6-6-6-6"/></svg></i></div>
+   </div>
+   <div id="light" role="group" aria-label="Compare lighting" hidden></div>
+  </div>
+ </div>
+ <section>
+  <div aria-live="polite"><h1></h1><p></p></div>
+  <div class="ctrl">
+   <button id="map" title="Show this view on the map (M)" aria-label="Locate camera on map"><svg viewBox="0 0 24 24"><path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15m8-12v15"/></svg><span></span></button>
+   <button id="prev" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><span class="counter"></span>
+   <button id="next" aria-label="Next view"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+   <button id="expand" title="Toggle fullscreen (F)" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+  </div>
+ </section>
+ <div id="photos" role="group" aria-label="Choose an image"></div>
+ <footer><span>In-game captures &nbsp; / &nbsp; Ultra &nbsp; / &nbsp; 1280 × 720</span><span id="help"></span></footer>
+</main>
+<dialog aria-label="Camera location">
+ <div><strong id="where"></strong><span id="coord"></span><button id="close" aria-label="Close map"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+ <div id="atlas"><img alt="Island map" src="__CHART__"><span id="dot"></span></div>
+</dialog>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict'
+const $=q=>document.querySelector(q)
+const guide=JSON.parse($('#data').textContent)
+const tabs=Object.keys(guide.groups)
+const skies=['Daylight','Golden hour','After rain','Blue hour']
+const stage=$('#view'),comparison=$('#compare'),bar=$('#photos'),map=$('dialog')
+const thumb=(el,ix)=>el.children[ix]
+const positions=tabs.map(()=>0)
+let active=0,sky=0,camera=0,percent=38,loading=0,anchor=null
+function selectButtons(host,names,fn){
+ names.forEach((txt,i)=>{
+  const el=document.createElement('button')
+  el.textContent=txt;el.onclick=()=>fn(i);host.append(el)
+ })
+}
+function highlight(host,i){
+ Array.from(host.children).forEach((b,n)=>b.setAttribute('aria-pressed',i===n))
+}
+function split(n){
+ percent=Math.min(100,Math.max(0,Math.round(n)))
+ comparison.style.setProperty('--percent',percent+'%')
+ comparison.setAttribute('aria-valuenow',percent)
+ $('#first').hidden=percent<20
+ $('#now').hidden=percent>80
+}
+function group(i){
+ active=i
+ highlight($('nav'),i)
+ bar.replaceChildren()
+ guide.groups[tabs[i]].forEach((photo,k)=>{
+  const btn=document.createElement('button'),img=new Image()
+  btn.className='photo';btn.title=photo.name;btn.setAttribute('aria-label',photo.name)
+  img.alt='';img.src=photo.thumb;btn.append(img)
+  btn.onclick=()=>show(k)
+  bar.append(btn)
+ })
+ show(positions[active])
+}
+const pad=n=>String(n).padStart(2,'0')
+function show(n){
+ const sequence=guide.groups[tabs[active]]
+ const i=(n+sequence.length)%sequence.length
+ const scene=sequence[i],set=scene.frames
+ const fleet=set.length===2
+ const frame=set[fleet?camera:set.length>1?sky:0]
+ const source=frame.src
+ positions[active]=i
+ const before=scene.before&&guide.baseline[scene.before]
+ comparison.hidden=!before
+ const chooser=$('#light')
+ chooser.hidden=set.length<2
+ if(set.length!==chooser.children.length){
+  chooser.replaceChildren()
+  if(fleet)selectButtons(chooser,['Outside','First person'],n=>{camera=n;show(positions[active])})
+  else if(set.length>1)selectButtons(chooser,skies,n=>{sky=n;show(positions[active])})
+ }
+ highlight(chooser,fleet?camera:sky)
+ const job=++loading,img=new Image(),old=new Image()
+ img.src=source
+ if(before)old.src=before.src
+ Promise.all([img.decode(),before&&old.decode()]).then(()=>{
+  if(job!==loading)return
+  $('#new').src=img.src
+  if(before)$('#old').src=old.src
+ })
+ $('#new').alt=scene.name+(fleet?(camera?' · First person':' · Outside'):set.length>1?' · '+skies[sky]:'')
+ $('h1').textContent=scene.name
+ $('p').textContent=scene.caption
+ $('#help').textContent=before?'Drag the divider to compare both builds.':fleet?'Press V to switch between camera views.':set.length>1?'Choose a sky or press T to cycle through all four.':'Use ← and → to browse. Select the grid square to see the map.'
+ $('.counter').textContent=pad(i+1)+' / '+pad(sequence.length)
+ $('#map span').textContent=frame.g
+ $('#where').textContent='Camera location · '+frame.g
+ $('#coord').textContent='X '+frame.x+' m    Z '+frame.z+' m'
+ $('#dot').style.left=frame.u+'%'
+ $('#dot').style.top=frame.v+'%'
+ Array.from(bar.children).forEach((b,k)=>b.setAttribute('aria-current',String(i===k)))
+ const button=thumb(bar,i)
+ bar.scrollLeft=button.offsetLeft-bar.offsetLeft-bar.clientWidth/2+button.offsetWidth/2
+}
+selectButtons($('nav'),tabs,group)
+$('#next').onclick=()=>show(positions[active]+1)
+$('#prev').onclick=()=>show(positions[active]-1)
+$('#map').onclick=()=>map.showModal()
+$('#close').onclick=()=>map.close()
+map.onclick=e=>{if(e.target===map)map.close()}
+const wide=$('#expand')
+wide.hidden=!document.fullscreenEnabled
+wide.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.requestFullscreen()?.catch(()=>{})}
+function divide(e){
+ const rect=comparison.getBoundingClientRect()
+ split(100*(e.clientX-rect.left)/rect.width)
+}
+comparison.onpointerdown=e=>{if(e.button!==0)return;comparison.setPointerCapture(e.pointerId);divide(e)}
+comparison.onpointermove=e=>{if(comparison.hasPointerCapture(e.pointerId))divide(e)}
+comparison.onkeydown=e=>{
+ const next={ArrowLeft:percent-3,ArrowDown:percent-3,ArrowRight:percent+3,ArrowUp:percent+3,Home:0,End:100}
+ if(e.key in next){e.preventDefault();e.stopPropagation();split(next[e.key])}
+}
+stage.onpointerdown=e=>{anchor=e.button===0&&comparison.hidden&&!e.target.closest('button')?e:null}
+stage.onpointerup=e=>{
+ if(anchor&&Math.abs(e.clientX-anchor.clientX)>52&&Math.abs(e.clientY-anchor.clientY)<54)
+  show(positions[active]+Math.sign(anchor.clientX-e.clientX))
+ anchor=null
+}
+window.onkeydown=e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return
+ if(map.open){if(e.code==='KeyM')map.close();return}
+ if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(positions[active]+(e.key==='ArrowLeft'?-1:1))}
+ if(e.code==='KeyM'&&!document.fullscreenElement)map.showModal()
+ if(e.code==='KeyF'&&!wide.hidden)wide.click()
+ if(e.code==='KeyV'&&$('#light').children.length===2){camera=1-camera;show(positions[active])}
+ if(e.code==='KeyT'&&$('#light').children.length===4){sky=(sky+1)%4;show(positions[active])}
+}
+split(percent);group(0)
+</script>
+</body>
+</html>

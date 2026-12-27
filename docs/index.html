@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Drop from a cargo plane, steer your parachute and explore an 8 × 8 km island in this unofficial single-player browser game.">
+  <title>PUBG Replication</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="flight.webp">
+  <script>try{const mode=localStorage.getItem('pubg-replication.theme');if(['light','dark'].includes(mode))document.documentElement.dataset.theme=mode}catch{}</script>
+  <link rel="stylesheet" href="launch.css">
+  <script defer src="launch.js"></script>
+</head>
+<body>
+  <main>
+    <section class="cover" aria-labelledby="title">
+      <div class="scene" aria-hidden="true">
+        <img src="flight.webp" alt="" width="1920" height="1080" fetchpriority="high" class="selected">
+        <img src="canopy.webp" alt="" width="1920" height="1080">
+        <img src="turn.webp" alt="" width="1920" height="1080">
+        <img src="bay.webp" alt="" width="1920" height="1080">
+      </div>
+      <header class="bar">
+        <div class="game-mode">
+          <svg class="wing" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M3 18C4 9 10 4 20 4S36 9 37 18c-3-3-8-3-11 0-3-3-9-3-12 0-3-3-8-3-11 0Z" fill="currentColor" stroke="currentColor"/><path d="M14 16c0-6 2-10 6-12 4 2 6 6 6 12" stroke="#233038" stroke-width="1.5"/><path d="m4 19 13 12m-3-12 5 12m17-12L23 31m3-12-5 12" stroke="currentColor" stroke-width="1.7"/><rect x="16" y="29" width="8" height="7" rx="1" fill="currentColor"/></svg>
+          <span>Free roam</span><span class="measure">8 × 8 km</span>
+        </div>
+        <nav aria-label="Game menu">
+          <a href="#controls" class="guide">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.25M10 9h.25M14 9h.25M18 9h.25M6 12h.25M10 12h.25M14 12h.25M18 12h.25M8 15h8"/></svg>Controls
+          </a>
+          <a class="get" href="game.html" download="PUBG Replication.html" aria-label="Download game for offline play">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>Download</span>
+          </a>
+          <button id="mode" type="button" aria-label="Change theme" title="Change theme">
+            <svg class="day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+            <svg class="night" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.3A9 9 0 0 1 10.7 3.2a9 9 0 1 0 10.1 10.1Z"/></svg>
+          </button>
+        </nav>
+      </header>
+      <div class="launch">
+        <div class="intro">
+          <h1 id="title">PUBG Replication</h1>
+          <p>Choose your drop from 1,500 m. Explore the island on foot or take the controls of 27 different vehicles.</p>
+          <div class="buttons">
+            <a class="start" href="game.html">Play now <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a class="watch" id="watch" href="trailer.mp4" aria-haspopup="dialog">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3.2a1 1 0 0 1 1.5-.9l12 6.9a1 1 0 0 1 0 1.7l-12 6.8a1 1 0 0 1-1.5-.9Z"/></svg>
+              Watch trailer <span>0:30</span>
+            </a>
+          </div>
+        </div>
+        <div class="stills" role="group" aria-label="In-game screenshots">
+          <button type="button" aria-pressed="true" aria-label="Cargo plane above the clouds"><img src="flight.webp" alt=""></button>
+          <button type="button" aria-pressed="false" aria-label="Parachuting towards farmland"><img src="canopy.webp" alt=""></button>
+          <button type="button" aria-pressed="false" aria-label="Driving the coupe after rain"><img src="turn.webp" alt=""></button>
+          <button type="button" aria-pressed="false" aria-label="Helicopter above the bay"><img src="bay.webp" alt=""></button>
+        </div>
+      </div>
+    </section>
+    <section id="controls" aria-labelledby="controls-heading" tabindex="-1">
+      <div class="manual">
+        <h2 id="controls-heading">Controls</h2>
+        <div class="selectors" role="group" aria-label="Control scheme">
+          <button type="button" aria-pressed="true" aria-controls="keys">Keyboard</button>
+          <button type="button" aria-pressed="false" aria-controls="touch">Touch</button>
+        </div>
+        <dl id="keys">
+          <div><dt>Jump from the plane, then deploy</dt><dd><kbd>F</kbd></dd></div>
+          <div><dt>Move or steer</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
+          <div><dt>Open the map</dt><dd><kbd>M</kbd></dd></div>
+          <div><dt>Choose a vehicle</dt><dd><kbd>B</kbd></dd></div>
+          <div><dt>Enter or leave a vehicle</dt><dd><kbd>E</kbd></dd></div>
+          <div><dt>Change view</dt><dd><kbd>V</kbd></dd></div>
+          <div><dt>Sound</dt><dd><kbd>U</kbd></dd></div>
+          <div><dt>All controls and settings</dt><dd><kbd>H</kbd></dd></div>
+        </dl>
+        <dl id="touch" hidden>
+          <div><dt>Leave the plane</dt><dd>Jump</dd></div>
+          <div><dt>Open the canopy</dt><dd>Deploy</dd></div>
+          <div><dt>Move or steer</dt><dd>Arrows</dd></div>
+          <div><dt>Look around</dt><dd>Drag</dd></div>
+          <div><dt>Open the map</dt><dd>Tap minimap</dd></div>
+          <div><dt>Choose a vehicle</dt><dd>Fleet</dd></div>
+          <div><dt>Change view</dt><dd>View</dd></div>
+          <div><dt>Sound and settings</dt><dd>Pause → Controls</dd></div>
+        </dl>
+      </div>
+      <figure>
+        <img width="1280" height="720" src="map.webp" loading="lazy" alt="The map with a teleport destination selected in Pochinki and the confirmation panel on the right">
+        <figcaption><strong>Skip the flight</strong>Open the minimap in the top right, pick a spot and confirm Teleport. Choose Mark to guide your descent instead.</figcaption>
+      </figure>
+    </section>
+  </main>
+  <footer>
+    <span>Unofficial single-player fan project. Unaffiliated with KRAFTON.</span>
+    <div><a href="https://github.com/Elsonlovecoding/PUBG-Replication">Source</a><a href="https://github.com/Elsonlovecoding/PUBG-Replication/blob/main/CREDITS.md">Credits</a></div>
+  </footer>
+  <dialog id="film" aria-label="PUBG Replication gameplay trailer">
+    <div class="film-header">
+      <span>Gameplay trailer</span>
+      <button type="button" id="close" aria-label="Close trailer" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    </div>
+    <video controls playsinline preload="none" poster="flight.webp" aria-label="30 seconds of in-game footage with music and game audio" src="trailer.mp4"></video>
+    <p hidden id="recovery">The video couldn’t load. <a download href="trailer.mp4">Download the MP4</a></p>
+  </dialog>
+</body>
+</html>

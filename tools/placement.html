@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building placement · PUBG Replication</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:15px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#f2f1e8;background:#111916;--line:#ffffff22;--soft:#bec6c0;--ink:#111916}
+body{margin:0;display:grid;grid-template-columns:clamp(294px,27vw,373px) minmax(0,1fr);height:100dvh}
+aside{padding:clamp(18px,2vw,32px);overflow:auto;background:#17201d;border-right:1px solid var(--line)}
+header{display:flex;align-items:center;gap:11px;color:#b5dacc;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+svg{width:28px;height:28px}
+h1{font-size:clamp(24px,2.2vw,36px);letter-spacing:-.039em;line-height:1.13;margin:23px 0 10px}
+p{margin:7px 0 16px;color:var(--soft);font-size:14px}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0 18px}
+label{display:flex;gap:10px;align-items:center;min-height:38px;cursor:pointer}
+h2,.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a9bbb1;font-weight:650;margin:0 0 9px}
+button,select{font:600 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#273831;color:inherit;border:1px solid #52625a;border-radius:5px;padding:0 12px;min-height:42px;cursor:pointer}
+button:hover,select:hover{background:#375147}
+:focus-visible{outline:3px solid #ffdb80;outline-offset:2px}
+select{width:100%;margin-bottom:18px}
+input{width:16px;height:16px;margin:0;accent-color:var(--c)}
+label strong{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--c);font-size:15px}
+#chosen{margin-top:6px;font-size:20px;font-weight:620;letter-spacing:-.014em}
+#facts{font:13px/1.68 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e8e8da;margin-top:5px}
+#explain{min-height:3.1em}
+footer{color:#aab8b1;font-size:12px}
+main{position:relative;isolation:isolate;background:#061c23;overflow:hidden;min-width:0}
+canvas{position:absolute;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+nav{position:absolute;right:15px;top:15px;max-width:calc(100% - 30px);display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+nav button{background:#121c19ed;border-color:#ffffff52;box-shadow:0 2px 8px #0003;min-width:44px;min-height:44px}
+nav button[aria-pressed=true]{color:var(--ink);background:#ffdb80}
+#zoomIn,#zoomOut{font-size:22px;font-weight:500}
+#coordinate,#status{position:absolute;font:12px/1.4 ui-monospace,SFMono-Regular,monospace;padding:8px 12px;background:#111c19e6;bottom:16px;letter-spacing:.03em;border-radius:3px;pointer-events:none}
+#coordinate{left:16px}
+#status{right:16px;display:flex;align-items:center;gap:12px}
+#bar{height:6px;border:1px solid currentColor;border-top:0}
+#next{font-weight:600;font-size:13px;margin-top:8px;min-height:36px;width:100%}
+@media(max-width:770px){
+ body{display:flex;flex-direction:column;height:auto}
+ aside{display:flex;flex-direction:column}
+ section{order:-1;padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:18px}
+ #explain{min-height:0;margin-bottom:10px}
+ #chosen{font-size:19px}
+ #facts{margin-top:0}
+ #source{margin:0 0 4px}
+ #next,select,label{min-height:44px}
+ select{font-size:16px}
+ main{min-height:365px;height:55dvh;order:-1}
+ aside{overflow:visible;padding:18px 19px 24px}
+ header{font-size:11px}
+ h1{font-size:25px;margin:14px 0 7px}
+ nav{top:10px;right:10px;gap:4px;max-width:calc(100% - 20px)}
+ nav button{padding:0 9px;font-size:13px}
+ #coordinate,#status{font-size:11px;bottom:10px;padding:6px 8px}
+ #coordinate{left:10px}#status{right:10px}
+}
+</style>
+<body>
+<aside>
+<header><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7l9-4 9 4 8-4v22l-8 4-9-4-9 4zM12 3v22M21 7v22"/></svg>PUBG Replication</header>
+<h1>Building placement</h1>
+<p>Select an outline to check its size and position against the uploaded map.</p>
+<h2><label for="place" style="min-height:0">Location</label></h2>
+<select id="place" aria-label="Location"></select>
+<h2>Map layers</h2>
+<div id="layers"></div>
+<button id="next" type="button">Inspect unmatched marks</button>
+<hr>
+<section aria-live="polite">
+<div class="eyebrow" id="source">Placement</div>
+<div id="chosen">Choose a building</div>
+<div id="facts"></div>
+<p id="explain"></p>
+</section>
+<footer>One pixel spans 7.87 m. Outlines show the main walls. Floor plans and heights are estimates.</footer>
+</aside>
+<main aria-label="Chart comparison">
+<canvas id="map" aria-label="Building outlines over the user-supplied map"></canvas>
+<nav aria-label="Map controls">
+<button id="reveal" type="button" aria-pressed="false">Chart only</button>
+<button id="home" type="button">Full map</button>
+<button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+<button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+</nav>
+<div id="coordinate"></div>
+<div id="status"><span id="bar"></span><span id="dist"></span></div>
+</main>
+<script>
+const data=@@DATA@@,q=id=>document.getElementById(id),el=q('map'),g=el.getContext('2d'),map=new Image()
+const {unit,origin,sites,towns,unmatched}=data
+const kinds={cottage:'Cottage',flats:'Apartment block',shop:'Storefront',office:'Office',house:'House',watch:'Observation building',brick:'Brick house',wharf:'Dockside warehouse',hut:'Outbuilding',class:'Classroom wing',gym:'Gymnasium',hall:'School main hall',pool:'Indoor pool',lodge:'Gatehouse',clinic:'Hospital ward'}
+const tags=['Chart mark','Landmark group','Estimated lot','Unmatched mark'],colors=['#80f2df','#ffc877','#d2b1ff','#ff8078'],show=[true,true,true,true]
+const real=u=>(u-origin)*unit,px=x=>origin+x/unit
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+let s=1,x=0,z=0,w=0,h=0,wide=0,selected=null,bare=false,cycling=-1,down=null
+const X=u=>w/2+(u-x)*s,Z=v=>h/2+(v-z)*s
+const zone=(x,z)=>String.fromCharCode(65+clamp(Math.floor(x/1000+4),0,7))+(1+clamp(Math.floor(z/1000+4),0,7))
+const displayName=n=>kinds[n]||n[0].toUpperCase()+n.slice(1)
+const pt=(u,v)=>[x+(u-w/2)/s,z+(v-h/2)/s]
+function describe(b){
+ selected=b
+ if(!b){q('source').style.color='';q('source').textContent='Map inspection';q('chosen').textContent='Select an outline';q('facts').textContent='';q('explain').textContent='Drag to pan. Use the wheel or the zoom buttons. Choose Chart only to compare the original image.';return}
+ const [u,v,sw,sd,a,type,n,storeys,area,cx,cz]=b
+ q('source').textContent=zone(u,v)+'  /  '+(n===3?'No separate model':tags[n])
+ q('source').style.color=colors[n]
+ q('chosen').textContent=n===3?'Unmatched mark':displayName(type)
+ q('facts').textContent=n===3?'Pixel '+px(u).toFixed(1)+', '+px(v).toFixed(1):sw.toFixed(1)+' × '+sd.toFixed(1)+' m'+(storeys>0?'  ·  '+storeys+(storeys===1?' storey':' storeys'):'')
+ const delta=n===0?Math.hypot(real(cx)-u,real(cz)-v):0
+ const sentence=[
+ 'A likely building symbol at pixel '+Number(cx).toFixed(1)+', '+Number(cz).toFixed(1)+'. '+(delta<.01?'The center matches the white dot.':'The model center sits '+delta.toFixed(2)+' m from the white dot.'),
+ 'A manually arranged building in a larger site. Its shape and orientation are estimates.',
+ 'An estimated building in a group of tightly spaced lots or an area obscured by lettering.',
+ 'No separate building was assigned. The nearest surveyed structure edge lies '+(n===3?area.toFixed(1):'0')+' m away. The mark may be scenery, text or part of a larger footprint.']
+ q('explain').textContent=sentence[n]
+}
+function fit(u,v,r){x=u;z=v;wide=r;draw()}
+function zoom(k,u=w/2,v=h/2){
+ const [a,b]=pt(u,v)
+ wide=clamp(wide/k,94,8250);s=Math.min(w,h)/wide
+ x=a-(u-w/2)/s;z=b-(v-h/2)/s;draw()
+}
+function draw(){
+ if(!map.naturalWidth||!wide)return
+ x=clamp(x,-4000,4000);z=clamp(z,-4000,4000)
+ s=Math.min(w,h)/wide
+ g.fillStyle='#071923';g.fillRect(0,0,w,h)
+ // Map data refers to centers of pixels, so edges are half a pixel outside.
+ g.imageSmoothingEnabled=true
+ g.drawImage(map,X(real(-.5)),Z(real(-.5)),map.width*unit*s,map.height*unit*s)
+ if(!bare){g.fillStyle='#010b125e';g.fillRect(0,0,w,h)}
+ g.lineJoin='round'
+ if(!bare)for(const b of all){
+  const [u,v,bw,bd,a,kind,n]=b
+  if(!show[n]||Math.abs(X(u)-w/2)>w/2+40*s||Math.abs(Z(v)-h/2)>h/2+40*s)continue
+  const l=Math.max(1.8,bw*s),d=Math.max(1.8,bd*s)
+  g.save();g.translate(X(u),Z(v));g.rotate(a)
+  g.fillStyle=colors[n];g.strokeStyle=colors[n]
+  if(s>.4){g.shadowColor='#021119';g.shadowBlur=3}
+  if(n===2&&Math.min(l,d)>6)g.setLineDash([4,3])
+  if(n===3){
+   const r=clamp(3.5*s,3,13);g.lineWidth=2.2
+   g.beginPath();g.moveTo(-r,-r);g.lineTo(r,r);g.moveTo(r,-r);g.lineTo(-r,r);g.stroke()
+  }else{
+   g.globalAlpha=b===selected ? .62 : .31;g.fillRect(-l/2,-d/2,l,d)
+   g.globalAlpha=1;g.lineWidth=clamp(s,1.25,2.55)
+   g.strokeRect(-l/2,-d/2,l,d)
+  }
+  if(b===selected){
+   g.setLineDash([]);g.shadowColor='#061712';g.shadowBlur=4;g.strokeStyle='#fff';g.lineWidth=2.3
+   g.strokeRect(-l/2-4,-d/2-4,l+8,d+8)
+  }
+  g.restore()
+  if(n===0&&b===selected){
+   g.beginPath();g.arc(X(real(b[9])),Z(real(b[10])),3.3,0,Math.PI*2)
+   g.fillStyle='#fff';g.fill()
+   g.strokeStyle='#111916';g.lineWidth=1.25;g.stroke()
+  }
+ }
+ const d=[2000,1000,500,200,100,50,20,10,5,2,1].find(d=>s*d<Math.min(108,w*.18))||1
+ q('bar').style.width=d*s+'px';q('dist').textContent=d>=1000?d/1000+' km':d+' m'
+ q('coordinate').textContent=zone(x,z)+'  ·  '+(8000/wide).toFixed(1)+'×'
+}
+const all=sites.concat(unmatched.map(([u,v,d])=>[real(u),real(v),3,3,0,'unknown',3,0,d]))
+const manual=()=>q('place').value=''
+function reveal(v){bare=v;q('reveal').setAttribute('aria-pressed',String(bare));q('reveal').textContent=bare?'Show overlays':'Chart only';draw()}
+function jump(b){describe(b);if(b)fit(b[0],b[1],245);reveal(false)}
+tags.forEach((title,i)=>{
+ const row=document.createElement('label'),toggle=document.createElement('input')
+ row.style.setProperty('--c',colors[i])
+ toggle.type='checkbox';toggle.checked=true
+ toggle.id='layer'+i
+ const value=document.createElement('strong');value.textContent=all.filter(b=>b[6]===i).length.toLocaleString('en-US')
+ row.append(toggle,title,value)
+ toggle.onchange=()=>{
+  show[i]=toggle.checked
+  if(!show[i]&&selected?.[6]===i)describe(null)
+  reveal(false)
+ }
+ q('layers').append(row)
+})
+q('place').add(new Option('Custom view',''))
+for(const [title] of towns)q('place').add(new Option(title,title))
+function goTo(title){
+ const t=towns.find(b=>b[0]===title)
+ if(!t)return
+ const reset=title==='School'
+ describe(reset&&!bare&&show[0]?sites.find(b=>b[5]==='hall'):null)
+ const [u,v]=reset?[110,-796]:[t[1],t[2]]
+ fit(u,v,reset?472:clamp(2.55*Math.max(t[3],t[4])+45,320,1580))
+}
+function focusMap(){
+ if(innerWidth<=770)el.scrollIntoView({block:'start',behavior:'instant'})
+}
+q('place').onchange=e=>{if(e.target.value){goTo(e.target.value);focusMap()}}
+q('next').onclick=()=>{
+ manual();show[3]=q('layer3').checked=true
+ cycling=(cycling+1)%unmatched.length
+ q('next').textContent='Next mark · '+(cycling+1)+' of '+unmatched.length
+ jump(all[sites.length+cycling]);focusMap()
+}
+q('reveal').onclick=()=>reveal(!bare)
+q('home').onclick=()=>{manual();describe(null);fit(0,0,8250)}
+q('zoomIn').onclick=()=>zoom(1.6)
+q('zoomOut').onclick=()=>zoom(1/1.6)
+function select(u,v){
+ if(bare)return
+ const [a,b]=pt(u,v)
+ let best=null,min=11
+ for(const r of all){
+  const [xx,zz,width,depth,t,,n]=r
+  if(!show[n])continue
+  const dx=a-xx,dz=b-zz,c=Math.cos(t),sn=Math.sin(t)
+  const ex=Math.abs(dx*c+dz*sn)-width/2,ez=Math.abs(dz*c-dx*sn)-depth/2
+  const d=Math.hypot(Math.max(0,ex),Math.max(0,ez))*s+.00001*Math.hypot(dx,dz)
+  if(d<min){min=d;best=r}
+ }
+ describe(best);draw()
+}
+el.addEventListener('wheel',e=>{
+ e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-160,160)*.0039),e.offsetX,e.offsetY)
+},{passive:false})
+el.onpointerdown=e=>{
+ if(!e.isPrimary)return
+ el.setPointerCapture(e.pointerId);down={u:e.offsetX,v:e.offsetY,x,z};el.style.cursor='grabbing'
+}
+el.onpointermove=e=>{
+ if(!down||!e.isPrimary)return
+ const dx=e.offsetX-down.u,dz=e.offsetY-down.v
+ if(Math.hypot(dx,dz)>4){
+  manual();x=down.x-dx/s;z=down.z-dz/s;draw()
+ }
+}
+el.onpointerup=e=>{
+ if(!e.isPrimary)return
+ if(down&&Math.hypot(e.offsetX-down.u,e.offsetY-down.v)<5)select(e.offsetX,e.offsetY)
+ down=null;el.style.cursor='crosshair'
+}
+el.onpointercancel=()=>{down=null;el.style.cursor='crosshair'}
+window.addEventListener('keydown',e=>{
+ if(/INPUT|SELECT/.test(e.target.tagName))return
+ if(e.key==='='||e.key==='+')zoom(1.4)
+ else if(e.key==='-')zoom(1/1.4)
+ else if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='ArrowDown'){
+  e.preventDefault();manual()
+  x+=wide*.13*((e.key==='ArrowRight')-(e.key==='ArrowLeft'))
+  z+=wide*.13*((e.key==='ArrowDown')-(e.key==='ArrowUp'));draw()
+ }
+})
+function resize(){
+ const r=el.getBoundingClientRect(),d=Math.min(devicePixelRatio,2)
+ w=r.width;h=r.height;el.width=Math.round(w*d);el.height=Math.round(h*d);g.setTransform(d,0,0,d,0,0);draw()
+}
+new ResizeObserver(resize).observe(el)
+map.onload=()=>{q('place').value='School';resize();goTo('School')}
+map.src="data:image/webp;base64,@@ART@@"
+</script>
+</body></html>

@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.webp binary
+*.glb binary
+*.mp4 binary
+# The release HTML embeds textures and shaders. Preserve exact download bytes.
+docs/game.html -text -diff linguist-generated=true
+assets/explorer.json linguist-generated=true
+assets/region.json linguist-generated=true

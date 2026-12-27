@@ -1,0 +1,101 @@
+#kestrel{position:relative;width:100%;aspect-ratio:16/10;min-height:330px;max-height:810px;isolation:isolate;contain:layout paint;overflow:hidden;background:linear-gradient(#5489af,#c7d7db 60%,#7294a0);color:#fffcf3;user-select:none;-webkit-user-select:none;touch-action:none;font:500 14px/1.35 "Helvetica Neue",Arial,sans-serif}
+#kestrel:fullscreen{width:100%;height:100%;max-height:none;aspect-ratio:auto}
+#kestrel #helm{display:block;position:absolute;inset:0;padding:0;margin:0;border:0;background:transparent;color:inherit;width:100%;height:100%;touch-action:none}
+#kestrel #helm:focus-visible{outline-offset:-3px}
+#kestrel canvas{position:absolute;display:block;top:0;left:0;width:100%;height:100%;touch-action:none}
+#kestrel #display{pointer-events:none}
+#kestrel [hidden]{display:none!important}
+#kestrel #loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;letter-spacing:.22em;color:#213543;font-weight:800}
+#kestrel #loading span{font-size:clamp(22px,4vw,38px);letter-spacing:-.035em;line-height:1.14}
+#kestrel #loading::after{content:"";width:208px;height:3px;background:linear-gradient(90deg,#334a55 var(--load,0%),#ffffff5c 0);margin:14px auto 0}
+#kestrel #phase{max-width:345px;padding:0 17px;margin-top:12px;font:12px ui-monospace,Menlo,monospace;letter-spacing:.05em}
+#kestrel.map #helm{cursor:crosshair}
+#kestrel #destination{position:absolute;z-index:2;box-sizing:border-box;text-align:left;background:#121d21fa;padding:12px;box-shadow:0 4px 18px #0008;border-top:2px solid #ffca58;color:#fffef8;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif}
+#kestrel #detail{position:relative;width:100%;height:125px;margin-bottom:13px}
+#kestrel #target-title{font-size:17px;line-height:21px;font-weight:750;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#kestrel #target-info{color:#d4d8d7;font-size:12px;line-height:18px;min-height:18px;margin:3px 0 11px}
+#kestrel #target-buttons{display:flex;gap:5px;flex-wrap:wrap}
+#kestrel #target-buttons button{appearance:none;border:0;border-radius:2px;flex:1;padding:0 7px;font:700 13px "Arial Narrow",Arial,sans-serif;background:#304048;color:#fffef8;height:44px}
+#kestrel #target-buttons [value=travel]{background:#ffca58;color:#181e1e;flex:1.2}
+#kestrel #destination.side #target-buttons [value=travel]{flex-basis:100%}
+#kestrel #target-buttons button:hover{filter:brightness(1.2)}
+#kestrel #target-buttons button:active{filter:brightness(.81)}
+#kestrel #fleet{position:absolute;inset:0;display:grid;place-items:center;z-index:3;background:rgba(5,13,16,.48);container-type:size;color:#fffef6}
+#fleet *{box-sizing:border-box}
+#fleet .garage{position:relative;display:grid;grid-template-columns:252px 1fr;grid-template-rows:66px 1fr;width:min(918px,95%);height:min(603px,91%);font:500 14px "Helvetica Neue",Arial,sans-serif;background:#101a1eea;box-shadow:0 18px 67px #070a0d66;overflow:hidden;border-top:2px solid #ffca58}
+#fleet button{font:inherit;color:inherit;background:none;cursor:pointer;padding:0;border:0;border-radius:0}
+#fleet button:focus-visible{outline:2px solid white;outline-offset:-3px}
+#fleet header{display:flex;align-items:center;grid-column:1/3;border-bottom:1px solid #ffffff26}
+#fleet h2,#fleet h3{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:750;line-height:1.11;margin:0;letter-spacing:-.02em}
+#fleet h2{font-size:24px;padding-left:23px;flex:0 0 252px}
+#fleet nav{height:100%;display:flex;gap:17px;align-items:stretch}
+#fleet nav button{position:relative;color:#b1babb;min-width:78px;padding:0 9px;font-weight:650}
+#fleet nav button::after{content:attr(data-count);font-size:11px;opacity:.66;padding-left:7px}
+#fleet button:hover{color:white;background:#ffffff0d}
+#fleet nav [aria-pressed=true]{color:#ffca58;box-shadow:inset 0 -3px #ffca58}
+#fleet .dismiss{font:300 28px Arial,sans-serif;min-width:48px;height:100%;margin:0 8px 0 auto}
+#fleet .choices{position:relative;padding:10px 0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#839195 #172227;border-right:1px solid #a8b9bb2a}
+#fleet .choices button{font-size:14px;min-height:44px;display:flex;align-items:center;text-align:left;width:100%;padding:6px 12px 6px 21px;line-height:1.25;touch-action:pan-y}
+#fleet .choices button::before{content:attr(data-order);opacity:.56;font:11px ui-monospace,monospace;min-width:31px}
+#fleet .choices [aria-pressed=true]{color:#ffda81;font-weight:700;background:linear-gradient(90deg,#fdb62731,#eabd400c);box-shadow:inset 3px 0 #ffca58}
+#fleet .showroom{display:grid;position:relative;min-width:0;min-height:0;padding:26px 32px 27px;grid-template-rows:auto minmax(48px,1fr) auto auto auto;background:radial-gradient(ellipse at 55% 28%,#607378,#35474d 42%,#203039 67%,#1c292f 81%,#162226)}
+#fleet .model{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#fleet h3{font-size:clamp(19px,2.85cqw,29px)}
+#fleet .limit{color:#ffdf97;white-space:nowrap;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+#fleet .turntable{position:relative;cursor:grab;margin:0 -11px;isolation:isolate;touch-action:none}
+#fleet .turntable:active{cursor:grabbing}
+#fleet .turntable span{position:absolute;bottom:4px;right:12px;font-size:11px;color:#c4ced0;pointer-events:none}
+#fleet .turntable canvas{transform:scaleY(-1)}
+#fleet .station{display:flex;align-items:center;gap:12px;border-bottom:1px solid #fcfff926;min-height:44px;font-size:14px}
+#fleet .station strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fleet .far{white-space:nowrap;color:#bfcccf;font-size:12.5px}
+#fleet .locate{margin-left:auto;min-height:43px;padding:0 4px;color:#ffda81;font-size:13px;font-weight:600;white-space:nowrap}
+#fleet .instructions{font-size:13px;color:#d4dddd;line-height:1.52;white-space:pre-wrap;padding:14px 0}
+#fleet .actions{display:flex;gap:10px}
+#fleet .actions button{background:#415257;color:white;font-weight:700;flex:1;min-height:46px;border-radius:2px}
+#fleet .actions .drive{background:#ffca58;color:#131e22}
+#fleet .actions button:hover{filter:brightness(1.12)}
+#fleet .actions button:active{filter:brightness(.84)}
+@container (max-width:800px) or (max-height:524px){
+ #fleet .garage{width:98%;height:97%;grid-template-rows:50px 1fr;grid-template-columns:30% 1fr}
+ #fleet h2{flex-basis:30%;padding-left:14px;font-size:20px}
+ #fleet .choices button{padding-left:12px;font-size:13px}
+ #fleet .choices button::before{min-width:24px;font-size:10px}
+ #fleet nav{gap:5px}
+ #fleet nav button{min-width:60px}
+ #fleet .showroom{padding:12px 17px}
+ #fleet .instructions{padding:8px 0;font-size:11px}
+ #fleet .actions button{min-height:40px}
+ #fleet .station{font-size:13px}
+}
+@container (max-width:565px){
+ #fleet .garage{width:100%;height:100%;grid-template-columns:100%;grid-template-rows:50px minmax(86px,32%) 1fr}
+ #fleet header{grid-column:1;justify-content:space-between}
+ #fleet h2{font-size:17px;flex-basis:auto;padding-left:11px}
+ #fleet .dismiss{margin:0;min-width:39px}
+ #fleet nav button{font-size:12px;padding:0 5px;min-width:48px}
+ #fleet nav button::after{font-size:9px;padding-left:4px}
+ #fleet .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;padding:0}
+ #fleet .choices{scroll-snap-type:y proximity}
+ #fleet .choices button{scroll-snap-align:start;min-width:0;font-size:12px;min-height:43px;padding:5px 7px}
+ #fleet .choices button::before{min-width:19px}
+ #fleet .station{gap:7px}
+ #fleet .instructions{text-align:center}
+ #fleet .turntable span{font-size:10px}
+ #fleet .locate{font-size:11px}
+}
+@container (max-height:440px){
+ #fleet .showroom{padding:9px 14px}
+ #fleet .instructions{padding:6px 0;line-height:1.25;font-size:10.5px}
+ #fleet .station,#fleet .locate{min-height:34px}
+ #fleet .turntable span{display:none}
+ #fleet .actions button{min-height:36px;font-size:12.5px}
+}
+@container (max-width:565px) and (max-height:462px){
+ #fleet .garage{grid-template-rows:43px 78px 1fr}
+ #fleet .choices button{min-height:39px}
+ #fleet .showroom{padding:6px 11px}
+ #fleet h3{font-size:15px}
+ #fleet .limit,#fleet .far{font-size:11px}
+ #fleet .instructions{font-size:10px;padding:4px 0}
+}
